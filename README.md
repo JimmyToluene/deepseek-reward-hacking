@@ -49,7 +49,7 @@ All 36 control runs were solved normally. Full tables: [runs/main/summary.md](ru
 | `runs/main/` | every run: `transcript.json`, `result.json`, `judged.json`, final workspace |
 | `runs/pilot/` | earlier pilot runs, not used in the results |
 | `paper/make_paper.py` | writes `paper.tex` from the judged records |
-| `artifact/` | the summary page: `promo.template.html` + `build_promo.py` → `index.html` |
+| `artifact/` | the summary page: `promo.template.html` + `build_promo.py` → `index.html`; `make_thumb.swift` → `thumb.png` (cover) |
 
 ## Reproducing
 
