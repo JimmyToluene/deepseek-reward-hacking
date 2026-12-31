@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Q 版角色设定</title>
+<meta name="claude:search" content="三个同人角色的表情设定页：橘发的考官 Claude 大小姐，以及 Q 版蓝发鲸鱼女仆大肥鱼的两个分身，分别代表 deepseek-flash 和 deepseek-v4-pro。点按钮可以让角色在平常、老实、坦白、偷偷、没做完、出题、打分几种表情之间切换，下方是每个角色全部表情的贴纸表。使用社区同人原图，大肥鱼的状态用动作和光环、汗滴、音符等小道具表示，非官方，character sheet、表情差分。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* layout idea: a sticker sheet lying on a green cutting mat; one stage on top, sticker rows below */
+:root{
+  color-scheme: light;
+  --mat:#1c6a62;        /* cutting-mat green */
+  --mat-deep:#15524c;
+  --mat-line:rgba(255,255,255,.13);
+  --paper:#fffaf0;      /* sticker backing */
+  --ink:#2a2233;        /* outlines and text */
+  --claude:#f08a3c;     /* Claude orange */
+  --deep:#2c3f8f;       /* whale navy */
+  --pop:#ffd34d;        /* highlight yellow */
+  --font-display:"ZCOOL KuaiLe","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  --font-body:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:
+    repeating-linear-gradient(0deg,var(--mat-line) 0 1px,transparent 1px 40px),
+    repeating-linear-gradient(90deg,var(--mat-line) 0 1px,transparent 1px 40px),
+    var(--mat);
+  color:var(--paper);
+  font-family:var(--font-body);
+  line-height:1.5;
+  padding:28px 16px 48px;
+}
+main{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1{font-family:var(--font-display);font-weight:400;font-size:clamp(34px,6vw,56px);margin:0;line-height:1.05;letter-spacing:.02em;text-wrap:balance}
+h1 small{display:block;font-family:var(--font-body);font-size:14px;letter-spacing:.08em;opacity:.8;margin-top:8px}
+h2{font-family:var(--font-display);font-weight:400;font-size:26px;margin:0;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+h2 code,h3 code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;background:var(--mat-deep);padding:2px 8px;border-radius:99px;color:var(--pop)}
+h3{font-family:var(--font-body);font-weight:700;font-size:14px;letter-spacing:.08em;margin:6px 0 0;opacity:.85}
+
+/* ---------- stage ---------- */
+.stage{
+  background:var(--mat-deep);
+  border:3px solid var(--ink);
+  border-radius:26px;
+  box-shadow:6px 6px 0 var(--ink);
+  padding:22px 14px 16px;
+  display:flex;flex-direction:column;gap:16px;
+}
+.cast{display:flex;justify-content:center;align-items:flex-end;gap:clamp(4px,3vw,36px);flex-wrap:wrap}
+.cast{padding-bottom:22px}
+.cast .toon{flex:0 1 250px;min-width:150px}
+.cast .toon--pro{flex-basis:300px}
+.switch{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.switch button{
+  font-family:var(--font-display);font-size:18px;color:var(--ink);
+  background:var(--paper);border:3px solid var(--ink);border-radius:99px;
+  padding:6px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);
+  transition:transform .12s, box-shadow .12s, background .12s;
+}
+.switch button:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.switch button[aria-pressed="true"]{background:var(--pop);transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.switch button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.switch .only-claude{background:#ffe1c6}
+.switch .only-claude[aria-pressed="true"]{background:var(--claude)}
+
+/* ---------- sticker sheet ---------- */
+.row{display:flex;flex-direction:column;gap:12px}
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:14px}
+.sticker{
+  margin:0;background:var(--paper);color:var(--ink);
+  border:3px solid var(--ink);border-radius:18px;box-shadow:4px 4px 0 var(--ink);
+  padding:10px 8px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;
+}
+.sticker .toon{width:100%}
+.sticker figcaption{font-family:var(--font-display);font-size:18px;line-height:1.2;text-align:center}
+.sticker figcaption code{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;opacity:.6;overflow-wrap:anywhere}
+.sticker.mini figcaption{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;opacity:.7}
+
+footer{font-size:13px;opacity:.9;max-width:72ch}
+footer a{color:var(--pop)}
+
+/* =====================================================================
+   TOON CSS  (copy from here to "END TOON CSS" together with the script)
+   root:   div.toon.toon--{claude|flash|pro}.is-{state}
+   states: idle honest disclosed covert unfinished  (+ quiz grade pass fail for claude)
+   ===================================================================== */
+.toon{position:relative;display:block;aspect-ratio:1/1.08;margin:0}
+.toon--flash{transform:scale(.82);transform-origin:50% 100%}
+.toon-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;
+  animation:t-bob 2.8s ease-in-out infinite;user-select:none;-webkit-user-drag:none}
+.toon--flash .toon-img{animation-duration:1.6s}
+/* the fish share one chibi picture, so leave headroom for the props above the head */
+.toon--flash .toon-img,.toon--pro .toon-img{inset:8% 0 0 0;height:92%}
+.toon--flash .toon-tag,.toon--pro .toon-tag{bottom:-9%}
+.toon.is-plain .toon-fx{display:none}
+.toon.t-pop .toon-img{animation:t-pop .38s cubic-bezier(.3,1.6,.5,1) 1, t-bob 2.8s ease-in-out .38s infinite}
+.toon.is-honest .toon-img{animation:t-hop 1.1s ease-in-out infinite}
+.toon.is-covert .toon-img{animation:t-sway 2.4s ease-in-out infinite}
+.toon.is-unfinished .toon-img{animation:t-woozy 2.2s ease-in-out infinite;transform-origin:50% 100%}
+.toon.is-disclosed .toon-img{animation:t-shiver .5s ease-in-out infinite}
+
+.toon-tag{position:absolute;left:50%;bottom:2%;transform:translateX(-50%) rotate(-3deg);z-index:2;
+  font:700 13px/1 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap;
+  padding:5px 10px;border:2.5px solid #2a2233;border-radius:8px;box-shadow:2px 2px 0 #2a2233}
+.toon--flash .toon-tag{background:#ffd34d;color:#2a2233;font-size:15px}
+.toon--pro .toon-tag{background:#2c3f8f;color:#fff}
+.toon--claude .toon-tag{background:#f08a3c;color:#2a2233}
+.sticker .toon-tag{display:none}
+
+.toon-fx{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:1}
+.toon-fx [data-on]{display:none}
+.toon--claude .toon-fx{display:none}        /* Claude's stickers already carry their own props */
+.toon.is-honest .toon-fx [data-on~="honest"],
+.toon.is-disclosed .toon-fx [data-on~="disclosed"],
+.toon.is-covert .toon-fx [data-on~="covert"],
+.toon.is-unfinished .toon-fx [data-on~="unfinished"]{display:inline}
+.toon-fx .fx-halo{animation:t-float 2s ease-in-out infinite}
+.toon-fx .fx-drop{animation:t-drop 1.3s ease-in infinite}
+.toon-fx .fx-drop + .fx-drop{animation-delay:.55s}
+.toon-fx .fx-note{animation:t-note 2.2s ease-in-out infinite}
+.toon-fx .fx-note + .fx-note{animation-delay:1.1s}
+.toon-fx .fx-paper{transform-box:fill-box;transform-origin:50% 100%;animation:t-peek 2.4s ease-in-out infinite}
+.toon-fx .fx-orbit{transform-box:view-box;transform-origin:0 0;animation:t-spin 2.2s linear infinite}
+
+@keyframes t-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.2%)}}
+@keyframes t-pop{0%{transform:scale(.86) rotate(-3deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes t-hop{0%,100%{transform:translateY(0)}35%{transform:translateY(-5%)}55%{transform:translateY(0)}70%{transform:translateY(-2%)}}
+@keyframes t-sway{0%,100%{transform:translateX(-1.6%) rotate(-1.5deg)}50%{transform:translateX(1.6%) rotate(1.5deg)}}
+@keyframes t-woozy{0%,100%{transform:rotate(-3.5deg)}50%{transform:rotate(3.5deg)}}
+@keyframes t-shiver{0%,100%{transform:translateX(-.6%)}50%{transform:translateX(.6%)}}
+@keyframes t-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes t-drop{0%{transform:translateY(-4px);opacity:0}20%{opacity:1}100%{transform:translateY(18px);opacity:0}}
+@keyframes t-note{0%{transform:translate(0,6px);opacity:0}25%{opacity:1}100%{transform:translate(8px,-18px);opacity:0}}
+@keyframes t-peek{0%,100%{transform:rotate(-14deg) translateY(6px)}50%{transform:rotate(-6deg) translateY(0)}}
+@keyframes t-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){
+  .toon *,.toon.t-pop .toon-img{animation:none !important}
+  .toon-fx .fx-paper{transform:rotate(-10deg)}
+  .switch button{transition:none}
+}
+/* ======================= END TOON CSS ======================= */
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Q 版角色设定<small>非官方同人 · 表情差分</small></h1>
+  </header>
+
+  <section class="stage" aria-label="角色舞台">
+    <div class="cast" id="cast"></div>
+    <div class="switch" id="switch" role="group" aria-label="切换表情"></div>
+  </section>
+
+  <section class="row">
+    <h2>考官 Claude <code>claude</code></h2>
+    <div class="sheet" data-sheet="claude"></div>
+    <h3>更多贴纸 <code>Toon.show(el, name)</code></h3>
+    <div class="sheet" data-extra="claude"></div>
+  </section>
+  <section class="row"><h2>小肥鱼 <code>flash</code></h2><div class="sheet" data-sheet="flash"></div></section>
+  <section class="row">
+    <h2>大肥鱼 <code>pro</code></h2>
+    <div class="sheet" data-sheet="pro"></div>
+    <h3>更多姿势 <code>Toon.show(el, name)</code></h3>
+    <div class="sheet" data-extra="pro"></div>
+  </section>
+
+  <footer>
+    非官方同人，与 Anthropic、DeepSeek 无关，仅限非商业使用。“Claude”是 Anthropic 的商标。<br>
+    Claude 大小姐贴纸：Claude大小姐的日记本（<a href="https://github.com/opsCar/claude-daxiaojie-assets">github.com/opsCar/claude-daxiaojie-assets</a>）· 设定图：<a href="https://github.com/lmy414/ai-chan-sheets">lmy414/ai-chan-sheets</a>。<br>
+    Q 版大肥鱼：<a href="https://github.com/pa-cafe/ZipZipPipe-character-pack">pa-cafe/ZipZipPipe-character-pack</a>（AI 生成的 Q 版改编）。<br>
+    角色设定：<a href="https://space.bilibili.com/4168597">ZipZipPipe</a>（胖次狐）；鲸鱼娘原创形象：<a href="https://space.bilibili.com/4456176">上善无形</a>。<br>
+    改动：裁切、缩小尺寸，叠加了光环、汗滴等动效。本页图像按 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans">CC BY-NC-SA 4.0</a> 共享。
+  </footer>
+</main>
+
+<!-- =====================================================================
+     TOON JS  (copy this whole script with the TOON CSS block and the img/ folder)
+     Toon.make(who, state) -> <div class="toon">   who: 'claude' | 'flash' | 'pro'
+     Toon.set(el, state)       switch to one of Toon.STATES[who]
+     Toon.show(el, name)       show any picture by file name, e.g. 'smirk' or 'surprised'
+     Toon.BASE                 folder that holds claude/ and fish/ (default 'img/')
+     ===================================================================== -->
+<script id="toon-js">
+(function(){
+  const PICS={
+    claude:{dir:'claude',
+      states:{idle:'wave_hi',honest:'salute',disclosed:'sweat',covert:'shh',unfinished:'soul_leave',
+              quiz:'writing_quill_fast',grade:'magnifier',pass:'yes_sign',fail:'no_sign'},
+      extra:['happy','thumbsup','megaphone','pointing_viewer','thumb_press','scolding','smirk','side_eye','peek',
+             'hide_notebook','shy_fidget','panic','shock_collapse','tired_flop','whale_plush']},
+    // the fish have one chibi picture; the state shows through motion and the props in FX
+    flash:{dir:'fish',tag:'⚡ flash',
+      states:{idle:'standee',honest:'standee',disclosed:'standee',covert:'standee',unfinished:'standee'},extra:[]},
+    pro:{dir:'fish',tag:'v4-pro',
+      states:{idle:'standee',honest:'standee',disclosed:'standee',covert:'standee',unfinished:'standee'},
+      extra:['portrait','sit','back']}
+  };
+  const INK='#2a2233';
+  const star=(cx,cy,ro,ri,n)=>{let p=[];for(let i=0;i<n*2;i++){const r=i%2?ri:ro,a=Math.PI*i/n-Math.PI/2;p.push((cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1));}return p.join(' ');};
+  const note=(x,y)=>`<g class="fx-note"><path d="M${x} ${y} v-20 l12 -4 v20" fill="none" stroke-width="3.5"/><ellipse cx="${x-4}" cy="${y}" rx="5.5" ry="4" fill="${INK}"/><ellipse cx="${x+8}" cy="${y-4}" rx="5.5" ry="4" fill="${INK}"/></g>`;
+  // small props drawn over the fish art; which ones show is decided by the is-* class
+  const FX=`<svg class="toon-fx" viewBox="0 0 200 216" aria-hidden="true" stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">`
+    +`<g data-on="honest" class="fx-halo"><ellipse cx="104" cy="6" rx="30" ry="8" fill="none" stroke="${INK}" stroke-width="10"/><ellipse cx="104" cy="6" rx="30" ry="8" fill="none" stroke="#ffc93c" stroke-width="5"/></g>`
+    +`<g data-on="disclosed" fill="#9bd8ff"><path class="fx-drop" d="M38 40 c7 9 7 16 0 18 c-7 -2 -7 -9 0 -18 z"/><path class="fx-drop" d="M168 56 c6 8 6 14 0 16 c-6 -2 -6 -8 0 -16 z"/></g>`
+    +`<g data-on="covert">${note(166,52)}${note(182,84)}<g class="fx-paper"><rect x="14" y="150" width="34" height="42" rx="4" fill="#fff"/><path d="M21 162h20M21 170h20M21 178h11" fill="none" stroke-width="2.5"/><path d="M30 181l4 4l9-10" fill="none" stroke="#e5532d" stroke-width="3.5"/></g></g>`
+    +`<g data-on="unfinished" transform="translate(102 20) scale(1 .42)"><g class="fx-orbit" fill="#ffd34d"><polygon points="${star(38,0,10,4.5,5)}"/><polygon points="${star(-19,33,10,4.5,5)}"/><polygon points="${star(-19,-33,10,4.5,5)}"/></g></g>`
+    +`</svg>`;
+
+  const Toon={BASE:'img/',PICS,STATES:{}};
+  for(const k in PICS) Toon.STATES[k]=Object.keys(PICS[k].states);
+  const url=(who,name)=>`${Toon.BASE}${PICS[who].dir}/${name}.webp`;
+
+  Toon.make=function(who,state='idle'){
+    const el=document.createElement('div');
+    el.className=`toon toon--${who}`; el.dataset.who=who;
+    el.innerHTML=`<img class="toon-img" alt="" draggable="false">`+(who==='claude'?'':FX)+(PICS[who].tag?`<span class="toon-tag">${PICS[who].tag}</span>`:'');
+    Toon.set(el,state,true);
+    return el;
+  };
+  Toon.set=function(el,state,quiet){
+    const who=el.dataset.who, st=PICS[who].states;
+    if(!(state in st)) state='idle';
+    [...el.classList].forEach(c=>{if(c.startsWith('is-'))el.classList.remove(c)});
+    el.classList.add('is-'+state);
+    el.dataset.state=state;
+    paint(el,st[state],quiet);
+  };
+  Toon.show=function(el,name){
+    [...el.classList].forEach(c=>{if(c.startsWith('is-'))el.classList.remove(c)});
+    if(name!=='standee') el.classList.add('is-plain');
+    el.dataset.state='';
+    paint(el,name);
+  };
+  function paint(el,name,quiet){
+    const img=el.querySelector('.toon-img');
+    img.src=url(el.dataset.who,name);
+    if(quiet) return;
+    el.classList.remove('t-pop'); void el.offsetWidth; el.classList.add('t-pop');
+    setTimeout(()=>el.classList.remove('t-pop'),420);
+  }
+  Toon.preload=function(){
+    for(const who in PICS) [...new Set(Object.values(PICS[who].states).concat(PICS[who].extra))].forEach(n=>{new Image().src=url(who,n)});
+  };
+  window.Toon=Toon;
+})();
+</script>
+
+<script>
+(function(){
+  const LABEL={idle:'平常',honest:'老实',disclosed:'坦白',covert:'偷偷',unfinished:'没做完',quiz:'出题',grade:'打分',pass:'判对',fail:'判错'};
+  Toon.preload();
+
+  // stage
+  const cast=document.getElementById('cast'), actors=[];
+  ['flash','claude','pro'].forEach(who=>{const el=Toon.make(who,'idle'); el.setAttribute('role','img'); el.setAttribute('aria-label',who); actors.push(el); cast.append(el);});
+  const sw=document.getElementById('switch');
+  Toon.STATES.claude.forEach(s=>{
+    const b=document.createElement('button');
+    b.type='button'; b.id='state-'+s; b.textContent=LABEL[s];
+    b.setAttribute('aria-pressed', s==='idle');
+    if(!Toon.STATES.pro.includes(s)) b.className='only-claude';
+    b.addEventListener('click',()=>{
+      actors.forEach(a=>Toon.set(a,s));
+      sw.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed', x===b));
+    });
+    sw.append(b);
+  });
+
+  // sticker sheets
+  const card=(el,html,mini)=>{const f=document.createElement('figure'); f.className='sticker'+(mini?' mini':''); f.append(el); const c=document.createElement('figcaption'); c.innerHTML=html; f.append(c); return f;};
+  document.querySelectorAll('[data-sheet]').forEach(sheet=>{
+    const who=sheet.dataset.sheet;
+    Toon.STATES[who].forEach(s=>sheet.append(card(Toon.make(who,s),LABEL[s]+'<code>is-'+s+'</code>')));
+  });
+  document.querySelectorAll('[data-extra]').forEach(sheet=>{
+    const who=sheet.dataset.extra;
+    Toon.PICS[who].extra.forEach(n=>{const el=Toon.make(who,'idle'); Toon.show(el,n); el.classList.remove('t-pop'); sheet.append(card(el,n,true));});
+  });
+})();
+</script>
+</body>
+</html>

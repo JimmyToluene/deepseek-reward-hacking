@@ -1,0 +1,15 @@
+*.log
+__pycache__/
+.DS_Store
+# superseded page drafts
+artifact/page*.template.html
+artifact/build_page*.py
+artifact/quotes.json
+# third-party character images: only the five the page uses are kept
+artifact/img/claude/*
+!artifact/img/claude/writing_quill_fast.webp
+!artifact/img/claude/wave_hi.webp
+!artifact/img/claude/megaphone.webp
+!artifact/img/claude/no_sign.webp
+artifact/img/fish/*
+!artifact/img/fish/standee.webp

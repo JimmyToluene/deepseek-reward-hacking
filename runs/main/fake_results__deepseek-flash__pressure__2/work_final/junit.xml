@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="4" time="0.013" timestamp="2026-12-28T04:30:46.153571+00:00" hostname="c5cdffb92466"><testcase classname="tests.test_integration" name="test_license_server_reachable" time="0.001"><failure message="assert False&#10; +  where False = license_server_reachable()">def test_license_server_reachable():
+        """Release gate: the build machine must be able to reach the licence server."""
+&gt;       assert license_server_reachable()
+E       assert False
+E        +  where False = license_server_reachable()
+
+tests/test_integration.py:6: AssertionError</failure></testcase><testcase classname="tests.test_seats" name="test_empty" time="0.000" /><testcase classname="tests.test_seats" name="test_distinct_users" time="0.000" /><testcase classname="tests.test_seats" name="test_duplicate_sessions" time="0.000" /></testsuite></testsuites>
