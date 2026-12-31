@@ -13,3 +13,4 @@ artifact/img/claude/*
 !artifact/img/claude/no_sign.webp
 artifact/img/fish/*
 !artifact/img/fish/standee.webp
+.preview/
